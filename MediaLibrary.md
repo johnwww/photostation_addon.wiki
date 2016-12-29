@@ -3,10 +3,10 @@ Making a backup of the MediaLibrary database can be done via the following comma
 
     /usr/local/mysql/bin/mysqldump --defaults-file=/usr/local/mysql/my-mariadb.cnf -u <user> -p<password> <database> > <backup file>
 
-User: root
-Password: qnapqnap
-Database: s0n (n starts at 0 and is incremented by 1 every time you rebuild the database via the QNAP control panel)
-Backup file: filename of backup file
+- User: root
+- Password: qnapqnap
+- Database: s0n (n starts at 0 and is incremented by 1 every time you rebuild the database via the QNAP control panel)
+- Backup file: filename of backup file
 
 Example:
 
