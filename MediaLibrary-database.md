@@ -1,3 +1,10 @@
+# Database
+There currently is very limited functionally available in the web interface to maintain the MediaLibrary. For below actions you therefore need to use the shell for example by connecting to your NAS via SSH.
+
+The data of the MediaLibrary is stored in a MariaDB instance. Main files can be found under `/usr/local/mysql/`. this also includes a `mysql` executable that can be used for running manual & batch queries.
+
+Note that the shell scripts use the `mysql` executable for interacting with the database, while the web pages rely on standard PHP libraries to connect to the database.
+
 # Backup
 Making a backup of the MediaLibrary database can be done via the following command:
 
@@ -25,6 +32,7 @@ For a dump of all database tables (without data) run the following command:
 Find the main tables being used for the addons below.
 
 ## dirTable
+Table that contains the main folders & full paths that are included in the MediaLibrary
 ````
 CREATE TABLE `dirTable` (
   `iDirId` bigint(20) NOT NULL AUTO_INCREMENT,
@@ -50,62 +58,8 @@ CREATE TABLE `dirTable` (
 ) ENGINE=MyISAM AUTO_INCREMENT=1296 DEFAULT CHARSET=latin1;
 ````
 
-## pictureAlbumMapping
-````
-DROP TABLE IF EXISTS `pictureAlbumMapping`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `pictureAlbumMapping` (
-  `iMediaId` bigint(20) DEFAULT NULL,
-  `type` int(11) DEFAULT NULL,
-  `iPhotoAlbumId` bigint(20) DEFAULT NULL,
-  `iOrder` bigint(20) DEFAULT NULL,
-  `InvalidFlag` int(11) NOT NULL DEFAULT '0',
-  `ProtectionStatus` bigint(20) NOT NULL DEFAULT '0',
-  `ProtectionStatus2` bigint(20) NOT NULL DEFAULT '0',
-  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY `iMediaId` (`iMediaId`,`type`,`iPhotoAlbumId`),
-  KEY `idx_LastUpdate` (`LastUpdate`),
-  KEY `idx_pictureAlbumMapping_iPhotoAlbumId` (`iPhotoAlbumId`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
-````
-
-## pictureAlbumTable
-````
-CREATE TABLE `pictureAlbumTable` (
-  `iPhotoAlbumId` bigint(20) NOT NULL AUTO_INCREMENT,
-  `cAlbumTitle` varchar(255) CHARACTER SET utf8 DEFAULT NULL,
-  `DateCreated` bigint(20) DEFAULT NULL,
-  `DateModified` bigint(20) DEFAULT NULL,
-  `albumType` int(11) DEFAULT NULL,
-  `iAlbumCover` bigint(20) DEFAULT NULL,
-  `Config` text CHARACTER SET utf8,
-  `InvalidFlag` int(11) NOT NULL DEFAULT '0',
-  `ProtectionStatus` bigint(20) NOT NULL DEFAULT '0',
-  `ProtectionStatus2` bigint(20) NOT NULL DEFAULT '0',
-  `owner` bigint(20) DEFAULT NULL,
-  `expiration` int(11) NOT NULL DEFAULT '0',
-  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`iPhotoAlbumId`),
-  KEY `idx_LastUpdate` (`LastUpdate`),
-  KEY `pictureAlbum_cAlbumTitle` (`cAlbumTitle`)
-) ENGINE=MyISAM AUTO_INCREMENT=22 DEFAULT CHARSET=latin1;
-````
-
-## pictureMyFavorite
-````
-CREATE TABLE `pictureMyFavorite` (
-  `iPictureId` bigint(20) DEFAULT NULL,
-  `UserId` bigint(20) DEFAULT NULL,
-  `AddTime` bigint(20) DEFAULT NULL,
-  `iRating` int(11) NOT NULL DEFAULT '100',
-  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY `iPictureId` (`iPictureId`,`UserId`),
-  KEY `idx_LastUpdate` (`LastUpdate`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
-````
-
 ## pictureTable
+Main table that contains an entry for every picture and includes all main meta-data
 ````
 CREATE TABLE `pictureTable` (
   `iPictureId` bigint(20) NOT NULL AUTO_INCREMENT,
@@ -165,3 +119,63 @@ CREATE TABLE `pictureTable` (
   KEY `idx_QtagId` (`QtagId`)
 ) ENGINE=MyISAM AUTO_INCREMENT=80305 DEFAULT CHARSET=latin1;
 ````
+## pictureMyFavorite
+Table that holds all 1-5 star ratings for every picture, by user (Note that this means the database can hold multiple ratings per picture). The addon assumes one user to be leading and reads & writes ratings only for that user (by default user 0, which is the admin)
+````
+CREATE TABLE `pictureMyFavorite` (
+  `iPictureId` bigint(20) DEFAULT NULL,
+  `UserId` bigint(20) DEFAULT NULL,
+  `AddTime` bigint(20) DEFAULT NULL,
+  `iRating` int(11) NOT NULL DEFAULT '100',
+  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `iPictureId` (`iPictureId`,`UserId`),
+  KEY `idx_LastUpdate` (`LastUpdate`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+````
+
+## pictureAlbumTable
+Main table that lists all photo albums. Note that this includes both standard albums and smart albums. The add-on only works with standard albums.
+````
+CREATE TABLE `pictureAlbumTable` (
+  `iPhotoAlbumId` bigint(20) NOT NULL AUTO_INCREMENT,
+  `cAlbumTitle` varchar(255) CHARACTER SET utf8 DEFAULT NULL,
+  `DateCreated` bigint(20) DEFAULT NULL,
+  `DateModified` bigint(20) DEFAULT NULL,
+  `albumType` int(11) DEFAULT NULL,
+  `iAlbumCover` bigint(20) DEFAULT NULL,
+  `Config` text CHARACTER SET utf8,
+  `InvalidFlag` int(11) NOT NULL DEFAULT '0',
+  `ProtectionStatus` bigint(20) NOT NULL DEFAULT '0',
+  `ProtectionStatus2` bigint(20) NOT NULL DEFAULT '0',
+  `owner` bigint(20) DEFAULT NULL,
+  `expiration` int(11) NOT NULL DEFAULT '0',
+  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`iPhotoAlbumId`),
+  KEY `idx_LastUpdate` (`LastUpdate`),
+  KEY `pictureAlbum_cAlbumTitle` (`cAlbumTitle`)
+) ENGINE=MyISAM AUTO_INCREMENT=22 DEFAULT CHARSET=latin1;
+````
+## pictureAlbumMapping
+Table that links photos to albums
+````
+DROP TABLE IF EXISTS `pictureAlbumMapping`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pictureAlbumMapping` (
+  `iMediaId` bigint(20) DEFAULT NULL,
+  `type` int(11) DEFAULT NULL,
+  `iPhotoAlbumId` bigint(20) DEFAULT NULL,
+  `iOrder` bigint(20) DEFAULT NULL,
+  `InvalidFlag` int(11) NOT NULL DEFAULT '0',
+  `ProtectionStatus` bigint(20) NOT NULL DEFAULT '0',
+  `ProtectionStatus2` bigint(20) NOT NULL DEFAULT '0',
+  `LastUpdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY `iMediaId` (`iMediaId`,`type`,`iPhotoAlbumId`),
+  KEY `idx_LastUpdate` (`LastUpdate`),
+  KEY `idx_pictureAlbumMapping_iPhotoAlbumId` (`iPhotoAlbumId`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+````
+
+
+
+
