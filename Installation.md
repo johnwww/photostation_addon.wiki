@@ -13,3 +13,23 @@ For the MediaLibrary database that contains all metadata you need to manually ma
 # Install add on
 - Copy all files & folders from this add-on into the Web folder of your NAS
 - Update the MediaLibrary database name in the header of the `medialibrary_api.php` file
+
+# Install ExifTool
+If you want to use the `sync-exif2db` script to sync ratings from EXIF into the MediaLibrary database and vice versa, you need to install a ExifTool. Instructions can be found [here from Mirko Weber](http://mirkoweber.blogspot.nl/2013/06/fixing-exif-data-on-qnap-nas.html)
+
+For your convenience also find the steps below:
+
+````
+ipkg update
+ipkg install perl
+ipkg install make
+cd /opt
+wget  http://www.sno.phy.queensu.ca/~phil/exiftool/Image-ExifTool-9.32.tar.gz
+tar zxvf Image-ExifTool-9.32.tar.gz
+cd Image-ExifTool-9.32.tar.gz
+perl Makefile.PL
+make test
+make install
+cd /opt
+ipkg install libjpeg
+````
