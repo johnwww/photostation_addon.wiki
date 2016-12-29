@@ -1,5 +1,5 @@
 # Database
-There currently is very limited functionally available in the web interface to maintain the MediaLibrary. For below actions you therefore need to use the shell for example by connecting to your NAS via SSH.
+There currently is very limited functionally available in the QTS web interface to maintain the MediaLibrary. For below actions you therefore need to use the shell for example by connecting to your NAS via SSH.
 
 The data of the MediaLibrary is stored in a MariaDB instance. Main files can be found under `/usr/local/mysql/`. this also includes a `mysql` executable that can be used for running manual & batch queries.
 
